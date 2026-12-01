@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Amphetamine XR Curve</title>
+<meta name="description" content="Interactive educational one-compartment pharmacokinetic model of extended-release mixed amphetamine salts over 24 hours.">
+<meta name="theme-color" content="#4fb3e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1726" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="XR Curve">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>html,body{margin:0}*{box-sizing:border-box}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>
+/* Educational clinical-pharmacology figure: finding band on top, concentration-time curve as the exhibit */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--muted:light-dark(#4a5b72,#9fb2c8);
+--band:light-dark(#4fb3e8,#123a5c);--bandInk:light-dark(#08182b,#eaf5ff);
+--panel:light-dark(#f3f7fb,#102136);--rule:light-dark(#d5dee8,#22384f);
+--sky:light-dark(#1a8fd0,#5cc0f2);--orange:#ff7a1a;
+--d:light-dark(#2e6b4f,#7fd3a8);--l:light-dark(#7a4fb0,#c4a3f0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,.disp{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{background:var(--band);color:var(--bandInk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:24px}
+.wrap{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+.lbl{font-size:12px;color:var(--muted);text-transform:none}
+.kpi{font-family:Outfit;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--sky);margin-top:-8px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--sky)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sky);border:3px solid var(--bg)}
+input[type=range]:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{flex:1;padding:9px 6px;font-size:13.5px;min-height:42px;color:var(--muted);background:transparent;border:0;cursor:pointer;font-family:Inter}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button:hover:not([aria-pressed=true]){background:var(--rule)}
+.fig{position:relative;height:clamp(350px,52vh,520px)}
+.recharts-text{fill:var(--muted);font-size:12px}
+.recharts-cartesian-grid line{stroke:var(--rule)}
+.tip{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:9px 11px;font-size:13px;color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.leg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.swatch{width:16px;height:3px;border-radius:2px;display:inline-block}
+details summary{cursor:pointer}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.fig{height:360px}table{font-size:13px}table thead{display:none}.stack tr{display:grid;gap:2px 10px;padding:10px 0;border-top:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:500}.stack td[data-l=""]::before{content:none}.stack td[data-l=""]{justify-content:flex-start;gap:16px;padding-top:6px}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/prop-types.min.js"></script>
+<script src="vendor/Recharts.js"></script>
+<script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
