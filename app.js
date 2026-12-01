@@ -258,6 +258,7 @@
     const [logState, setLogState] = useState('loading'); // loading | ready | unavailable
     const [logDate, setLogDate] = useState(todayStr());
     const [flash, setFlash] = useState(false);
+    const [impMsg, setImpMsg] = useState(null);
     React.useEffect(() => {
       const o = readStore();
       if (o === null) {
@@ -321,6 +322,73 @@
       writeStore(o);
       setLogs(toRows(o));
     };
+    const download = (name, text, type) => {
+      const blob = new Blob([text], {
+        type
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    };
+    const exportJSON = () => {
+      const o = readStore() || {};
+      download('attent-xr-log-' + todayStr() + '.json', JSON.stringify(o, null, 2), 'application/json');
+    };
+    const exportCSV = () => {
+      const cols = ['date', 'dose', 'doseTime', 'fed', 'steady', 'hyd', 'vitC', 'vitCTime', 'cmax', 'tmax', 'sleep', 'residual', 'savedAt'];
+      const esc = v => {
+        const s = v == null ? '' : String(v);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      };
+      const csv = [cols.join(',')].concat(toRows(readStore() || {}).map(r => cols.map(c => esc(r[c])).join(','))).join('\n');
+      download('attent-xr-log-' + todayStr() + '.csv', csv, 'text/csv');
+    };
+    const importJSON = e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) {
+        return;
+      }
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const inc = JSON.parse(rd.result);
+          const cur = readStore() || {};
+          let map = inc;
+          if (Array.isArray(inc)) {
+            map = {};
+            inc.forEach(r => {
+              if (r && r.date) map[r.date] = r;
+            });
+          }
+          let n = 0;
+          Object.values(map).forEach(r => {
+            if (r && r.date) {
+              cur[r.date] = {
+                _id: r.date,
+                ...r
+              };
+              n++;
+            }
+          });
+          if (!n) {
+            setImpMsg('No entries found in that file');
+          } else if (writeStore(cur)) {
+            setLogs(toRows(cur));
+            setImpMsg(n + (n === 1 ? ' entry' : ' entries') + ' imported');
+          } else setImpMsg("Couldn't save — storage is blocked");
+        } catch (err) {
+          setImpMsg("That file isn't a valid log export");
+        }
+        setTimeout(() => setImpMsg(null), 3500);
+      };
+      rd.readAsText(f);
+      e.target.value = '';
+    };
     const th = {
       padding: '7px 10px',
       fontWeight: 600,
@@ -339,6 +407,18 @@
       cursor: 'pointer',
       padding: '4px 8px',
       fontFamily: 'Inter'
+    };
+    const tbtn = {
+      border: '1px solid var(--rule)',
+      background: 'var(--bg)',
+      color: 'var(--ink)',
+      borderRadius: 8,
+      padding: '8px 12px',
+      fontSize: 13,
+      fontWeight: 600,
+      fontFamily: 'Inter',
+      cursor: 'pointer',
+      minHeight: 40
     };
     const xticks = [6, 9, 12, 15, 18, 21, 24, 27, 30];
     const Tip = ({
@@ -837,7 +917,7 @@
         margin: 0,
         maxWidth: 480
       }
-    }, "Save the current settings and computed values as a dated entry. Entries are kept in this browser on this device, so they persist between visits here.")), /*#__PURE__*/React.createElement("div", {
+    }, "Save the current settings and computed values as a dated entry. Entries are kept in this browser on this device, so they persist between visits here. Use Export to back them up or move them to another device.")), /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
         gap: 10,
@@ -880,7 +960,48 @@
         color: logState === 'ready' ? '#fff' : 'var(--muted)',
         cursor: logState === 'ready' ? 'pointer' : 'default'
       }
-    }, flash ? 'Saved ✓' : 'Save entry'))), logState === 'loading' && /*#__PURE__*/React.createElement("p", {
+    }, flash ? 'Saved ✓' : 'Save entry'))), logState === 'ready' && /*#__PURE__*/React.createElement("div", {
+      style: {
+        display: 'flex',
+        gap: 8,
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        marginBottom: 14
+      }
+    }, /*#__PURE__*/React.createElement("button", {
+      onClick: exportJSON,
+      disabled: !logs.length,
+      style: {
+        ...tbtn,
+        opacity: logs.length ? 1 : .45,
+        cursor: logs.length ? 'pointer' : 'default'
+      }
+    }, "\u2B07 Export backup"), /*#__PURE__*/React.createElement("button", {
+      onClick: exportCSV,
+      disabled: !logs.length,
+      style: {
+        ...tbtn,
+        opacity: logs.length ? 1 : .45,
+        cursor: logs.length ? 'pointer' : 'default'
+      }
+    }, "\u2B07 Export CSV"), /*#__PURE__*/React.createElement("button", {
+      onClick: () => document.getElementById('logimport').click(),
+      style: tbtn
+    }, "\u2B06 Import backup"), /*#__PURE__*/React.createElement("input", {
+      id: "logimport",
+      type: "file",
+      accept: "application/json,.json",
+      onChange: importJSON,
+      style: {
+        display: 'none'
+      }
+    }), impMsg && /*#__PURE__*/React.createElement("span", {
+      className: "lbl",
+      style: {
+        color: 'var(--sky)',
+        fontWeight: 600
+      }
+    }, impMsg)), logState === 'loading' && /*#__PURE__*/React.createElement("p", {
       className: "lbl",
       style: {
         margin: 0
@@ -895,7 +1016,7 @@
       style: {
         margin: 0
       }
-    }, "No entries yet. Set your parameters above, pick a date, and save your first day."), logState === 'ready' && logs.length > 0 && /*#__PURE__*/React.createElement("div", {
+    }, "No entries yet. Set your parameters above, pick a date, and save your first day \u2014 or import a backup."), logState === 'ready' && logs.length > 0 && /*#__PURE__*/React.createElement("div", {
       className: "scroll"
     }, /*#__PURE__*/React.createElement("table", {
       style: {

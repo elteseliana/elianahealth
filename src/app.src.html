@@ -1,0 +1,394 @@
+<title>Amphetamine XR Curve</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Educational clinical-pharmacology figure: finding band on top, concentration-time curve as the exhibit */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--muted:light-dark(#4a5b72,#9fb2c8);
+--band:light-dark(#4fb3e8,#123a5c);--bandInk:light-dark(#08182b,#eaf5ff);
+--panel:light-dark(#f3f7fb,#102136);--rule:light-dark(#d5dee8,#22384f);
+--sky:light-dark(#1a8fd0,#5cc0f2);--orange:#ff7a1a;
+--d:light-dark(#2e6b4f,#7fd3a8);--l:light-dark(#7a4fb0,#c4a3f0)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,.disp{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em}
+.gut{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{background:var(--band);color:var(--bandInk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px);padding-bottom:24px}
+.wrap{max-width:1240px;margin:0 auto}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+.lbl{font-size:12px;color:var(--muted);text-transform:none}
+.kpi{font-family:Outfit;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--rule)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--sky);margin-top:-8px;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--sky)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--sky);border:3px solid var(--bg)}
+input[type=range]:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:9px;overflow:hidden}
+.seg button{flex:1;padding:9px 6px;font-size:13.5px;min-height:42px;color:var(--muted);background:transparent;border:0;cursor:pointer;font-family:Inter}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.seg button:hover:not([aria-pressed=true]){background:var(--rule)}
+.fig{position:relative;height:clamp(350px,52vh,520px)}
+.recharts-text{fill:var(--muted);font-size:12px}
+.recharts-cartesian-grid line{stroke:var(--rule)}
+.tip{background:var(--bg);border:1px solid var(--rule);border-radius:9px;padding:9px 11px;font-size:13px;color:var(--ink);box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.leg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.swatch{width:16px;height:3px;border-radius:2px;display:inline-block}
+details summary{cursor:pointer}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.fig{height:360px}table{font-size:13px}table thead{display:none}.stack tr{display:grid;gap:2px 10px;padding:10px 0;border-top:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:500}.stack td[data-l=""]::before{content:none}.stack td[data-l=""]{justify-content:flex-start;gap:16px;padding-top:6px}}
+</style>
+
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prop-types/15.8.1/prop-types.min.js"></script>
+<script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+{
+const {useState,useMemo}=React;
+const RC=Recharts;
+const {ResponsiveContainer,ComposedChart,Line,Area,XAxis,YAxis,CartesianGrid,Tooltip,ReferenceArea,ReferenceLine}=RC;
+
+const LN2=Math.log(2);
+const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const fmt=h=>{let m=Math.round(((h%24)+24)%24*60);let hh=Math.floor(m/60),mm=m%60;const ap=hh<12?'AM':'PM';hh=hh%12||12;return `${hh}:${String(mm).padStart(2,'0')} ${ap}`;};
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const num1=v=>v==null?'—':(+v).toFixed(1);
+
+/* One-compartment oral (Bateman) model, two XR sub-doses x two enantiomers, integrated per minute.
+   Run once per "world" (baseline vs. with vitamin C). Integration lets the elimination rate vary
+   smoothly as the urinary-acidification effect phases in. All constants are illustrative teaching
+   values, not clinical parameters. */
+function runWorld(p,useVitC){
+  const F=0.9, absorbableTotal=0.627*p.dose*F, Vd=4*p.weight;
+  const ka=p.fed?0.55:1.2, delayShift=p.fed?1.0:0.0, red=p.hyd==='optimal'?0.35:0.15;
+  const ens=[{k:'d',frac:0.75,t12:10},{k:'l',frac:0.25,t12:13}];
+  const days=p.steady?[-48,-24,0]:[0];
+  const events=[];
+  days.forEach(o=>{events.push({t:p.doseTime+o,frac:0.5});events.push({t:p.doseTime+4.0+delayShift+o,frac:0.5});});
+  const step=1/60,tStart=6,tEnd=30;
+  const depot={},plasma={},released={};
+  events.forEach((e,ei)=>{released[ei]=false;ens.forEach(en=>{depot[ei+en.k]=0;plasma[ei+en.k]=0;});});
+  const rows=[]; let nextSample=tStart;
+  for(let t=tStart-48;t<=tEnd+1e-6;t+=step){
+    events.forEach((e,ei)=>{if(!released[ei]&&t>=e.t){released[ei]=true;ens.forEach(en=>{depot[ei+en.k]+=absorbableTotal*e.frac*en.frac;});}});
+    ens.forEach(en=>{
+      let vc=0; if(useVitC&&p.vitC) vc=smooth((t-(p.vitCTime+1.0))/1.0);
+      const ke=LN2/(en.t12*(1-red*vc));
+      events.forEach((e,ei)=>{const key=ei+en.k,d=depot[key],pl=plasma[key];const ab=ka*d*step;depot[key]=d-ab;plasma[key]=pl+ab-ke*pl*step;});
+    });
+    if(t>=nextSample-1e-9 && t<=tEnd+1e-6){
+      let d=0,l=0;
+      events.forEach((e,ei)=>{d+=plasma[ei+'d'];l+=plasma[ei+'l'];});
+      // amount (mg) -> ng/mL : mg/Vd(L)=mg/L=ug/mL ; *1000 = ng/mL
+      const toC=x=>x/Vd*1000;
+      rows.push({t:nextSample,d:toC(d),l:toC(l),tot:toC(d+l)});
+      nextSample+=0.25;
+    }
+  }
+  return rows;
+}
+
+function model(p){
+  const base=runWorld(p,false);              // baseline: no vitamin C clearance boost
+  const act=runWorld(p,true);                // actual: with vitamin C (if toggled)
+  const data=base.map((b,i)=>({t:b.t,baseTot:b.tot,actTot:act[i].tot,actD:act[i].d,actL:act[i].l,
+    delta:Math.max(0,b.tot-act[i].tot)}));
+  // KPIs from the actual curve
+  let cmax=0,tmax=p.doseTime; act.forEach(r=>{if(r.tot>cmax){cmax=r.tot;tmax=r.t;}});
+  const sleepThr=p.sleepThr;
+  // sleep-ready: last downward crossing below threshold after Cmax
+  let sleep=null;
+  for(let i=1;i<act.length;i++){
+    if(act[i].t>tmax && act[i-1].tot>=sleepThr && act[i].tot<sleepThr){sleep=act[i].t;}
+  }
+  const residual=act[act.length-1].tot;      // at 06:00 next day
+  return {data,cmax,tmax,sleep,residual,sleepThr,therFloor:p.therFloor};
+}
+
+const Toggle=({label,a,b,val,set})=>(
+  <div>
+    <div className="lbl" style={{marginBottom:6}}>{label}</div>
+    <div className="seg">
+      <button aria-pressed={val===a.v} onClick={()=>set(a.v)}>{a.t}</button>
+      <button aria-pressed={val===b.v} onClick={()=>set(b.v)}>{b.t}</button>
+    </div>
+  </div>
+);
+const Slider=({label,val,min,max,step,on,fmt})=>(
+  <div>
+    <div style={{display:'flex',justifyContent:'space-between',alignItems:'baseline'}}>
+      <span className="lbl">{label}</span>
+      <span className="num" style={{fontWeight:600,fontSize:14}}>{fmt?fmt(val):val}</span>
+    </div>
+    <input type="range" min={min} max={max} step={step} value={val} onChange={e=>on(+e.target.value)}/>
+  </div>
+);
+
+function App(){
+  const [weight,setWeight]=useState(58);
+  const [dose,setDose]=useState(10);
+  const [doseTime,setDoseTime]=useState(8);
+  const [fed,setFed]=useState(false);
+  const [steady,setSteady]=useState(false);
+  const [hyd,setHyd]=useState('optimal');
+  const [vitC,setVitC]=useState(true);
+  const [vitCTime,setVitCTime]=useState(18);
+  const [showEnant,setShowEnant]=useState(false);
+  const therFloor=13, sleepThr=9;
+
+  const p={weight,dose,doseTime,fed,steady,hyd,vitC,vitCTime,therFloor,sleepThr};
+  const M=useMemo(()=>model(p),[weight,dose,doseTime,fed,steady,hyd,vitC,vitCTime]);
+
+  // ---- Daily log (browser local storage; per-device) ----
+  const LS_KEY='attentxr-log-v1';
+  const readStore=()=>{try{return JSON.parse(localStorage.getItem(LS_KEY)||'{}')||{};}catch(e){return null;}};
+  const writeStore=o=>{try{localStorage.setItem(LS_KEY,JSON.stringify(o));return true;}catch(e){return false;}};
+  const toRows=o=>Object.values(o).filter(r=>r&&r.date).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+
+  const [logs,setLogs]=useState([]);
+  const [logState,setLogState]=useState('loading');   // loading | ready | unavailable
+  const [logDate,setLogDate]=useState(todayStr());
+  const [flash,setFlash]=useState(false);
+  const [impMsg,setImpMsg]=useState(null);
+
+  React.useEffect(()=>{
+    const o=readStore();
+    if(o===null){setLogState('unavailable');return;}
+    setLogs(toRows(o));setLogState('ready');
+  },[]);
+
+  const saveEntry=()=>{
+    if(logState!=='ready'||!logDate)return;
+    const o=readStore(); if(o===null){setLogState('unavailable');return;}
+    o[logDate]={_id:logDate,date:logDate,savedAt:Date.now(),weight,dose,doseTime,fed,steady,hyd,vitC,vitCTime,
+      cmax:+M.cmax.toFixed(2),tmax:+M.tmax.toFixed(2),sleep:M.sleep,residual:+M.residual.toFixed(2)};
+    if(!writeStore(o)){setLogState('unavailable');return;}
+    setLogs(toRows(o));setFlash(true);setTimeout(()=>setFlash(false),1800);
+  };
+  const loadEntry=r=>{setWeight(r.weight);setDose(r.dose);setDoseTime(r.doseTime);setFed(!!r.fed);
+    setSteady(!!r.steady);setHyd(r.hyd);setVitC(!!r.vitC);setVitCTime(r.vitCTime);setLogDate(r.date);
+    window.scrollTo({top:0,behavior:'smooth'});};
+  const delEntry=r=>{const o=readStore(); if(o===null)return; delete o[r._id||r.date]; writeStore(o); setLogs(toRows(o));};
+
+  const download=(name,text,type)=>{
+    const blob=new Blob([text],{type});const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  };
+  const exportJSON=()=>{const o=readStore()||{};download('attent-xr-log-'+todayStr()+'.json',JSON.stringify(o,null,2),'application/json');};
+  const exportCSV=()=>{
+    const cols=['date','dose','doseTime','fed','steady','hyd','vitC','vitCTime','cmax','tmax','sleep','residual','savedAt'];
+    const esc=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    const csv=[cols.join(',')].concat(toRows(readStore()||{}).map(r=>cols.map(c=>esc(r[c])).join(','))).join('\n');
+    download('attent-xr-log-'+todayStr()+'.csv',csv,'text/csv');
+  };
+  const importJSON=e=>{
+    const f=e.target.files&&e.target.files[0]; if(!f){return;}
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const inc=JSON.parse(rd.result);
+        const cur=readStore()||{};
+        let map=inc; if(Array.isArray(inc)){map={};inc.forEach(r=>{if(r&&r.date)map[r.date]=r;});}
+        let n=0; Object.values(map).forEach(r=>{if(r&&r.date){cur[r.date]={_id:r.date,...r};n++;}});
+        if(!n){setImpMsg('No entries found in that file');}
+        else if(writeStore(cur)){setLogs(toRows(cur));setImpMsg(n+(n===1?' entry':' entries')+' imported');}
+        else setImpMsg("Couldn't save — storage is blocked");
+      }catch(err){setImpMsg("That file isn't a valid log export");}
+      setTimeout(()=>setImpMsg(null),3500);
+    };
+    rd.readAsText(f); e.target.value='';
+  };
+
+  const th={padding:'7px 10px',fontWeight:600,whiteSpace:'nowrap'};
+  const td={padding:'9px 10px',verticalAlign:'top'};
+  const lbtn={border:0,background:'transparent',color:'var(--sky)',fontWeight:600,fontSize:13,cursor:'pointer',padding:'4px 8px',fontFamily:'Inter'};
+  const tbtn={border:'1px solid var(--rule)',background:'var(--bg)',color:'var(--ink)',borderRadius:8,padding:'8px 12px',fontSize:13,fontWeight:600,fontFamily:'Inter',cursor:'pointer',minHeight:40};
+
+  const xticks=[6,9,12,15,18,21,24,27,30];
+  const Tip=({active,payload,label})=>{
+    if(!active||!payload||!payload.length)return null;
+    const r=M.data.find(d=>d.t===label)||{};
+    return <div className="tip">
+      <div style={{fontWeight:600,marginBottom:3}}>{fmt(label)}</div>
+      <div className="num">Total: {r.actTot?.toFixed(1)} ng/mL</div>
+      {vitC&&<div className="num" style={{color:'var(--orange)'}}>Cleared Δ: {r.delta?.toFixed(1)}</div>}
+      {showEnant&&<div className="num" style={{color:'var(--d)'}}>d-amph: {r.actD?.toFixed(1)}</div>}
+      {showEnant&&<div className="num" style={{color:'var(--l)'}}>l-amph: {r.actL?.toFixed(1)}</div>}
+    </div>;
+  };
+
+  return <div>
+    <div className="band gut">
+      <div className="wrap">
+        <div style={{display:'flex',flexWrap:'wrap',gap:'8px 18px',alignItems:'baseline',justifyContent:'space-between'}}>
+          <div style={{maxWidth:560}}>
+            <div style={{fontSize:13,fontWeight:600,opacity:.85,marginBottom:4}}>EDUCATIONAL PK VISUALIZATION</div>
+            <h1 style={{fontSize:'clamp(26px,4.5vw,40px)',margin:'0 0 6px',fontWeight:700,lineHeight:1.05}}>
+              24-hour amphetamine XR plasma curve</h1>
+            <p style={{margin:0,fontSize:14.5,opacity:.9}}>A one-compartment Bateman teaching model of extended-release
+              mixed amphetamine salts — biphasic bead release, d/l enantiomer split, food effect, and the
+              documented urinary-pH (vitamin&nbsp;C) interaction. All values illustrative.</p>
+          </div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(120px,1fr))',gap:'10px 20px'}}>
+            <div><div className="lbl" style={{opacity:.85}}>Peak C<sub>max</sub> · T<sub>max</sub></div>
+              <div className="kpi" style={{fontSize:28}}>{M.cmax.toFixed(1)}<span style={{fontSize:14,fontWeight:500}}> ng/mL</span></div>
+              <div className="num" style={{fontSize:13,opacity:.85}}>at {fmt(M.tmax)}</div></div>
+            <div><div className="lbl" style={{opacity:.85}}>Est. sleep-ready (&lt;{sleepThr})</div>
+              <div className="kpi" style={{fontSize:28}}>{M.sleep?fmt(M.sleep):'—'}</div>
+              <div className="num" style={{fontSize:13,opacity:.85}}>{M.sleep?'curve drops below line':'stays above threshold'}</div></div>
+            <div><div className="lbl" style={{opacity:.85}}>Next-morning residual</div>
+              <div className="kpi" style={{fontSize:28}}>{M.residual.toFixed(1)}<span style={{fontSize:14,fontWeight:500}}> ng/mL</span></div>
+              <div className="num" style={{fontSize:13,opacity:.85}}>at 6:00 AM next day</div></div>
+            <div><div className="lbl" style={{opacity:.85}}>Cleared by vitamin C</div>
+              <div className="kpi" style={{fontSize:28,color:'var(--orange)'}}>{vitC?(M.data.reduce((s,d)=>s+d.delta,0)*0.25).toFixed(0):'0'}</div>
+              <div className="num" style={{fontSize:13,opacity:.85}}>{vitC?'ng·h/mL AUC removed':'toggle on'}</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="gut" style={{paddingTop:22,paddingBottom:32}}>
+      <div className="wrap" style={{display:'grid',gap:20,gridTemplateColumns:'1fr'}}>
+        <div style={{display:'grid',gap:20,gridTemplateColumns:'minmax(0,320px) minmax(0,1fr)',alignItems:'start'}} className="layout">
+          <div className="panel" style={{padding:18,display:'grid',gap:16}}>
+            <h2 style={{margin:0,fontSize:17}}>Simulation controls</h2>
+            <Slider label="Weight" val={weight} min={40} max={100} step={1} on={setWeight} fmt={v=>v+' kg'}/>
+            <Slider label="Dose (XR)" val={dose} min={5} max={30} step={5} on={setDose} fmt={v=>v+' mg'}/>
+            <Slider label="Dose time" val={doseTime} min={6} max={12} step={0.5} on={setDoseTime} fmt={fmt}/>
+            <Toggle label="Gastric state" a={{v:false,t:'Fasted'}} b={{v:true,t:'Fed'}} val={fed} set={setFed}/>
+            <Toggle label="Dosing mode" a={{v:false,t:'Day 1'}} b={{v:true,t:'Steady-state'}} val={steady} set={setSteady}/>
+            <Toggle label="Hydration" a={{v:'optimal',t:'Optimal'}} b={{v:'dehydrated',t:'Dehydrated'}} val={hyd} set={setHyd}/>
+            <div>
+              <Toggle label="Vitamin C (urinary acidification)" a={{v:true,t:'On'}} b={{v:false,t:'Off'}} val={vitC} set={setVitC}/>
+              <div style={{marginTop:10,opacity:vitC?1:.45,pointerEvents:vitC?'auto':'none'}}>
+                <Slider label="Vitamin C time" val={vitCTime} min={15} max={23} step={0.5} on={setVitCTime} fmt={fmt}/>
+              </div>
+            </div>
+            <Toggle label="Enantiomer split" a={{v:true,t:'Show'}} b={{v:false,t:'Hide'}} val={showEnant} set={setShowEnant}/>
+          </div>
+
+          <div className="panel" style={{padding:'16px 14px 12px'}}>
+            <div style={{display:'flex',flexWrap:'wrap',gap:'4px 16px',padding:'0 6px 10px',justifyContent:'flex-end'}}>
+              <span className="leg"><span className="swatch" style={{background:'var(--sky)'}}></span>Actual (w/ vit C)</span>
+              <span className="leg"><span className="swatch" style={{background:'var(--muted)',borderTop:'2px dashed var(--muted)',height:0}}></span>Baseline</span>
+              {vitC&&<span className="leg"><span className="swatch" style={{background:'var(--orange)',opacity:.55}}></span>Cleared Δ</span>}
+              {showEnant&&<span className="leg"><span className="swatch" style={{background:'var(--d)'}}></span>d-amph</span>}
+              {showEnant&&<span className="leg"><span className="swatch" style={{background:'var(--l)'}}></span>l-amph</span>}
+            </div>
+            <div className="fig">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={M.data} margin={{top:8,right:14,left:4,bottom:6}}>
+                  <defs>
+                    <linearGradient id="gd" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--orange)" stopOpacity="0.5"/>
+                      <stop offset="100%" stopColor="var(--orange)" stopOpacity="0.05"/>
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="2 4" vertical={false}/>
+                  <ReferenceArea y1={therFloor} y2={therFloor+6} fill="var(--d)" fillOpacity={0.08} ifOverflow="extendDomain"/>
+                  <ReferenceLine y={therFloor} stroke="var(--d)" strokeDasharray="5 4" label={{value:'Therapeutic window (illustrative)',position:'insideTopRight',fill:'var(--d)',fontSize:11}}/>
+                  <ReferenceLine y={sleepThr} stroke="var(--l)" strokeDasharray="5 4" label={{value:'Sleep-disruption threshold (illustrative)',position:'insideBottomRight',fill:'var(--l)',fontSize:11}}/>
+                  <XAxis dataKey="t" type="number" domain={[6,30]} ticks={xticks} tickFormatter={fmt} tick={{fontSize:11}} interval="preserveStartEnd"/>
+                  <YAxis tick={{fontSize:11}} width={38} label={{value:'ng/mL',angle:-90,position:'insideLeft',fill:'var(--muted)',fontSize:11,dy:20}}/>
+                  <Tooltip content={<Tip/>}/>
+                  {vitC&&<Area type="monotone" dataKey="delta" stroke="none" fill="url(#gd)" isAnimationActive={false} baseValue={0} stackId="x" hide/>}
+                  {vitC&&<Area type="monotone" dataKey="actTot" stroke="none" fill="none" isAnimationActive={false} hide/>}
+                  {vitC&&<Area type="monotone" dataKey="baseTot" stroke="none" fill="url(#gd)" isAnimationActive={false}/>}
+                  {vitC&&<Area type="monotone" dataKey="actTot" stroke="none" fill="var(--bg)" fillOpacity={1} isAnimationActive={false}/>}
+                  <Line type="monotone" dataKey="baseTot" stroke="var(--muted)" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={false}/>
+                  <Line type="monotone" dataKey="actTot" stroke="var(--sky)" strokeWidth={2.6} dot={false} isAnimationActive={false}/>
+                  {showEnant&&<Line type="monotone" dataKey="actD" stroke="var(--d)" strokeWidth={1.4} dot={false} isAnimationActive={false}/>}
+                  {showEnant&&<Line type="monotone" dataKey="actL" stroke="var(--l)" strokeWidth={1.4} dot={false} isAnimationActive={false}/>}
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
+        <div className="panel" style={{padding:18}}>
+          <div style={{display:'flex',flexWrap:'wrap',gap:'12px 16px',alignItems:'flex-end',justifyContent:'space-between',marginBottom:14}}>
+            <div>
+              <h2 style={{margin:'0 0 4px',fontSize:17}}>Daily log</h2>
+              <p className="lbl" style={{margin:0,maxWidth:480}}>Save the current settings and computed values as a dated entry. Entries are kept in this browser on this device, so they persist between visits here. Use Export to back them up or move them to another device.</p>
+            </div>
+            <div style={{display:'flex',gap:10,alignItems:'flex-end',flexWrap:'wrap'}}>
+              <label style={{display:'grid',gap:4}}>
+                <span className="lbl">Entry date</span>
+                <input type="date" value={logDate} onChange={e=>setLogDate(e.target.value)}
+                  style={{padding:'9px 10px',border:'1px solid var(--rule)',borderRadius:8,background:'var(--bg)',color:'var(--ink)',fontSize:14,minHeight:44,fontFamily:'Inter'}}/>
+              </label>
+              <button onClick={saveEntry} disabled={logState!=='ready'}
+                style={{padding:'11px 20px',minHeight:44,border:0,borderRadius:8,fontFamily:'Inter',fontWeight:600,fontSize:14,
+                background:logState==='ready'?'var(--sky)':'var(--rule)',color:logState==='ready'?'#fff':'var(--muted)',cursor:logState==='ready'?'pointer':'default'}}>
+                {flash?'Saved ✓':'Save entry'}
+              </button>
+            </div>
+          </div>
+          {logState==='ready' &&
+            <div style={{display:'flex',gap:8,flexWrap:'wrap',alignItems:'center',marginBottom:14}}>
+              <button onClick={exportJSON} disabled={!logs.length} style={{...tbtn,opacity:logs.length?1:.45,cursor:logs.length?'pointer':'default'}}>⬇ Export backup</button>
+              <button onClick={exportCSV} disabled={!logs.length} style={{...tbtn,opacity:logs.length?1:.45,cursor:logs.length?'pointer':'default'}}>⬇ Export CSV</button>
+              <button onClick={()=>document.getElementById('logimport').click()} style={tbtn}>⬆ Import backup</button>
+              <input id="logimport" type="file" accept="application/json,.json" onChange={importJSON} style={{display:'none'}}/>
+              {impMsg && <span className="lbl" style={{color:'var(--sky)',fontWeight:600}}>{impMsg}</span>}
+            </div>}
+          {logState==='loading' && <p className="lbl" style={{margin:0}}>Loading your saved log…</p>}
+          {logState==='unavailable' && <p className="lbl" style={{margin:0}}>This browser is blocking local storage (e.g. private-browsing mode), so entries can't be saved here. The simulator above still works without it.</p>}
+          {logState==='ready' && logs.length===0 && <p className="lbl" style={{margin:0}}>No entries yet. Set your parameters above, pick a date, and save your first day — or import a backup.</p>}
+          {logState==='ready' && logs.length>0 &&
+            <div className="scroll">
+              <table style={{width:'100%',borderCollapse:'collapse',fontSize:14}}>
+                <thead><tr style={{textAlign:'left',color:'var(--muted)',fontSize:12}}>
+                  <th style={th}>Date</th><th style={th}>Dose</th><th style={th}>Dose time</th><th style={th}>Food</th><th style={th}>Mode</th><th style={th}>Hydration</th><th style={th}>Vit C</th><th style={th}>C-max</th><th style={th}>Sleep-ready</th><th style={th}>AM residual</th><th style={th}></th>
+                </tr></thead>
+                <tbody className="stack">
+                  {logs.map(r=>(
+                    <tr key={r._id} style={{borderTop:'1px solid var(--rule)'}}>
+                      <td style={td} data-l="Date"><b className="num">{r.date}</b></td>
+                      <td style={td} data-l="Dose" className="num">{r.dose} mg</td>
+                      <td style={td} data-l="Dose time" className="num">{fmt(r.doseTime)}</td>
+                      <td style={td} data-l="Food">{r.fed?'Fed':'Fasted'}</td>
+                      <td style={td} data-l="Mode">{r.steady?'Steady-state':'Day 1'}</td>
+                      <td style={td} data-l="Hydration">{r.hyd==='optimal'?'Optimal':'Dehydrated'}</td>
+                      <td style={td} data-l="Vit C">{r.vitC?fmt(r.vitCTime):'off'}</td>
+                      <td style={td} data-l="C-max" className="num">{num1(r.cmax)}</td>
+                      <td style={td} data-l="Sleep-ready" className="num">{r.sleep?fmt(r.sleep):'—'}</td>
+                      <td style={td} data-l="AM residual" className="num">{num1(r.residual)}</td>
+                      <td data-l="" style={{...td,whiteSpace:'nowrap'}}>
+                        <button onClick={()=>loadEntry(r)} style={lbtn}>Load</button>
+                        <button onClick={()=>delEntry(r)} style={{...lbtn,color:'var(--orange)'}}>Delete</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>}
+        </div>
+
+        <details className="panel" style={{padding:'14px 18px'}}>
+          <summary style={{fontWeight:600,fontSize:15}}>Model assumptions &amp; the science shown here</summary>
+          <div style={{fontSize:14,color:'var(--muted)',marginTop:10,display:'grid',gap:8}}>
+            <p style={{margin:0}}>Each tablet is modeled as two equal beads (50% immediate at dose time, 50% delayed +4 h; fed adds +1 h to the delayed bead). Active amphetamine base = 0.627 × dose, bioavailability F = 0.90, volume of distribution V<sub>d</sub> = 4 L/kg. Each bead is split 75% d-amphetamine (t½ ≈ 10 h) and 25% l-amphetamine (t½ ≈ 13 h), and each sub-dose/enantiomer is a one-compartment oral (Bateman) term; the terms are summed. Fasted k<sub>a</sub> = 1.2 /h, fed k<sub>a</sub> = 0.55 /h.</p>
+            <p style={{margin:0}}>Steady-state overlays residual from two prior identical days (t−24, t−48). Vitamin C represents urinary acidification, which is a well-documented route that increases renal excretion of amphetamine; here it phases in smoothly over 1 h starting at vitamin-C time +1 h, reducing both half-lives by 35% with optimal hydration (higher urine flow) or 15% when dehydrated.</p>
+            <p style={{margin:0,fontWeight:600,color:'var(--ink)'}}>⚠ This is a pharmacokinetic teaching visualization, not medical advice. The constants, thresholds, and the "therapeutic window" and "sleep-disruption" bands are simplified illustrative estimates, not clinically validated values, and they do not describe any real person. Do not use it to guide medication, timing, or dosing decisions — those belong with a prescribing clinician or pharmacist.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <style>{`@media(max-width:760px){.layout{grid-template-columns:1fr!important}}`}</style>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+}
+</script>
