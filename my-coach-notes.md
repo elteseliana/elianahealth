@@ -126,11 +126,26 @@ Take it when a cold sore is coming on. To prevent them, take it daily for 6 mont
   - animal: pork, beef, shrimp, crab, lobster
   - plant: chickpeas, lentils, oats, dark chocolate or cocoa, coconut, beer
 
+### Other versions of the food plan
+- **Val's email of Fri 4 Dec 2026:** the same food plan and the same 3 supplements as the 23 Dec email. It doesn't include the seed cycle, cold sore, egg, soy and starch-limit items, which were added on 23 Dec. The 23 Dec email is the newer one.
+- **PDF "Eltes_Eliana_BioAlignment_Food_Plan_Updated":** its footer says "Adapted from guidelines supplied by Dr. Valerie Helena Franc, ND" and "Adapted draft for clinician review". It's not clear who adapted it or whether Val has approved it. **It differs from Val's emails:**
+  - It says to eat starchy foods and grains at meals throughout the day; the emails say one meal a day, ideally at dinner.
+  - It includes bananas, grapes and melons, and says juice, dried fruit, honey and maple syrup can fit; the emails say to limit or avoid them.
+  - It says to avoid peanuts, cashews and pistachios only if medically needed; the emails say to avoid them because of mold.
+  - It lists whole eggs; the emails say mostly egg whites.
+  - It says apple cider vinegar isn't needed and to discuss regular use with a clinician first; the emails say 1 tbsp before lunch and dinner.
+  - It says to drink water regularly, depending on activity and size; the emails say at least 2 litres a day.
+  - It says that if dairy or gluten is cut out, use calcium- and vitamin D-fortified alternatives, and ask a clinician how to meet energy, calcium, vitamin D and iron needs.
+  - It says "your body is growing and deserves enough food, variety and flexibility."
+- **Open question:** which version to follow. Until it's settled, use Val's 23 Dec email and flag any conflicts.
+
 ### Val's to-dos for me (from 23 Dec 2026)
 - [ ] Keep a food log and a dizziness log this week. Note whether getting out of bed slowly in stages, or eating straight away, changes the dizziness.
 - [ ] Send Val the name of the cold sore medication I was prescribed before.
 - [ ] Email Val to book a follow-up next week.
 
 ## Calorie and macro targets
+
+- None set. None of Val's plans give calorie or macro numbers.
 
 ## Baseline
