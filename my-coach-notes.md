@@ -137,7 +137,7 @@ Take it when a cold sore is coming on. To prevent them, take it daily for 6 mont
   - It says to drink water regularly, depending on activity and size; the emails say at least 2 litres a day.
   - It says that if dairy or gluten is cut out, use calcium- and vitamin D-fortified alternatives, and ask a clinician how to meet energy, calcium, vitamin D and iron needs.
   - It says "your body is growing and deserves enough food, variety and flexibility."
-- **Open question:** which version to follow. Until it's settled, use Val's 23 Dec email and flag any conflicts.
+- **Decision (28 Dec 2026):** follow Val's 23 Dec email. The adapted PDF is kept here for reference only.
 
 ### Val's to-dos for me (from 23 Dec 2026)
 - [ ] Keep a food log and a dizziness log this week. Note whether getting out of bed slowly in stages, or eating straight away, changes the dizziness.
