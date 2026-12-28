@@ -126,9 +126,8 @@ Take it when a cold sore is coming on. To prevent them, take it daily for 6 mont
   - animal: pork, beef, shrimp, crab, lobster
   - plant: chickpeas, lentils, oats, dark chocolate or cocoa, coconut, beer
 
-### Other versions of the food plan
-- **Val's email of Fri 4 Dec 2026:** the same food plan and the same 3 supplements as the 23 Dec email. It doesn't include the seed cycle, cold sore, egg, soy and starch-limit items, which were added on 23 Dec. The 23 Dec email is the newer one.
-- **PDF "Eltes_Eliana_BioAlignment_Food_Plan_Updated":** its footer says "Adapted from guidelines supplied by Dr. Valerie Helena Franc, ND" and "Adapted draft for clinician review". It's not clear who adapted it or whether Val has approved it. **It differs from Val's emails:**
+### Older versions of the food plan (oldest first)
+1. **PDF "Eltes_Eliana_BioAlignment_Food_Plan_Updated":** my first guidelines, and the oldest version. Its footer says "Adapted from guidelines supplied by Dr. Valerie Helena Franc, ND" and "Adapted draft for clinician review". It was replaced by the emails, and **differs from them:**
   - It says to eat starchy foods and grains at meals throughout the day; the emails say one meal a day, ideally at dinner.
   - It includes bananas, grapes and melons, and says juice, dried fruit, honey and maple syrup can fit; the emails say to limit or avoid them.
   - It says to avoid peanuts, cashews and pistachios only if medically needed; the emails say to avoid them because of mold.
@@ -137,7 +136,10 @@ Take it when a cold sore is coming on. To prevent them, take it daily for 6 mont
   - It says to drink water regularly, depending on activity and size; the emails say at least 2 litres a day.
   - It says that if dairy or gluten is cut out, use calcium- and vitamin D-fortified alternatives, and ask a clinician how to meet energy, calcium, vitamin D and iron needs.
   - It says "your body is growing and deserves enough food, variety and flexibility."
-- **Decision (28 Dec 2026):** follow Val's 23 Dec email. The adapted PDF is kept here for reference only.
+2. **Val's email of Fri 4 Dec 2026:** the same food plan and the same 3 supplements as the 23 Dec email. It doesn't include the seed cycle, cold sore, egg, soy and starch-limit items, which were added on 23 Dec.
+3. **Val's email of Wed 23 Dec 2026:** the most recent version, and the one I follow (summarized above).
+
+**Decision (28 Dec 2026):** follow Val's 23 Dec email. The older versions are kept here for reference only.
 
 ### Val's to-dos for me (from 23 Dec 2026)
 - [ ] Keep a food log and a dizziness log this week. Note whether getting out of bed slowly in stages, or eating straight away, changes the dizziness.
@@ -146,6 +148,6 @@ Take it when a cold sore is coming on. To prevent them, take it daily for 6 mont
 
 ## Calorie and macro targets
 
-- None set. None of Val's plans give calorie or macro numbers.
+- I'm not counting calories or macros. Right now I only follow what Val and I discussed (her 23 Dec 2026 plan).
 
 ## Baseline
