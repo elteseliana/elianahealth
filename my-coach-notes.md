@@ -64,6 +64,8 @@
 
 ## Watch
 
+- WHOOP
+
 ## Injuries / things to avoid
 
 ## Calorie and macro targets
