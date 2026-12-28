@@ -65,6 +65,12 @@
 ## Watch
 
 - WHOOP
+- **Connector (set up 28 Dec 2026):** the `whoop-mcp-unofficial` connector runs on my Windows computer and was added to Claude Code there as `whoop`. It only works in Claude Code on that computer, not in cloud sessions.
+- **If I ever need to log in to WHOOP again:**
+  1. In PowerShell, run `$env:WHOOP_SCOPES="offline read:recovery read:cycles read:workout read:sleep read:profile read:body_measurement"`.
+  2. Then run `npx.cmd -y whoop-mcp-unofficial auth --no-open` and paste the printed link into the browser by hand.
+  - Why: on Windows, the connector cuts the link short when it opens the browser itself, and without `offline` the login stops working after an hour.
+- **To check it:** run `npx.cmd -y whoop-mcp-unofficial doctor`.
 
 ## Injuries / things to avoid
 
