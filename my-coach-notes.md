@@ -68,6 +68,69 @@
 
 ## Injuries / things to avoid
 
+- **Injuries:** none.
+- **Food restrictions:** follow my nutritionist Val's plan (Valerie Franc, email of Wed 23 Dec 2026). It's summarized in the next section.
+- **Dizziness:** I've had episodes. Val asked me to log them (see her to-dos below).
+
+## Nutrition plan (Val, 23 Dec 2026)
+
+### Avoid
+- **All dairy**, including cow's milk. I have no IgG sensitivity to it, but it can favor estrogen over progesterone and promote inflammation.
+- **Gluten.**
+- **Peanuts and peanut butter, cashews, pistachios** (mold concerns). Other nuts and seeds are fine, but go easy on them because my fat and sugar handling is limited right now.
+- **Fruit juice and dried fruit.**
+- **Higher-sugar fruit:** bananas, grapes, melons, dates, figs, raisins.
+- **Too much honey or maple syrup.** If I have them, always eat protein with them.
+
+### Rules
+- **Protein with every meal and snack,** eating 5–6 times a day. Options:
+  - fish, chicken, turkey
+  - beans, hummus, egg whites
+  - brown rice protein powder (Heartlands, Sun Warrior, NutriBiotic), pumpkin seed protein powder (Alpha Nutrition) or pea protein powder
+- **Eggs:** yolks are allowed, but mostly eat egg whites to keep fat down while my hormones are off balance.
+- **Soy, tofu, edamame:** approved for now, pending upcoming thyroid blood work.
+- **Starchy foods** (brown rice, millet, quinoa, buckwheat, yams, sweet potato, squash, carrots, beets, peas): limit to one meal a day, ideally later in the day or at dinner, when cortisol is lower.
+- **Non-starchy vegetables:** any time, as much as I like.
+- **Fruit:** always pair it with protein. Best choices are berries, citrus, pineapple, papaya, pears, pomegranates and apples.
+- **Fats:**
+  - monounsaturated: olive, macadamia, avocado and almond oil
+  - omega-3: chia, flax seeds and flax oil, hemp seeds, walnuts, pecans, pumpkin seeds, fish
+
+### Daily routine
+- **Morning:** fresh lemon juice in room-temperature or warm water, through a straw.
+- **Before lunch and dinner:** 1 tbsp apple cider vinegar in water, through a straw.
+- **Water:** at least 2 litres a day. Cooled peppermint or herbal tea over ice counts.
+
+### Seed cycle protocol (resume it; blend the seeds into shakes, smoothies, dressings or dips)
+- **Follicular phase (Day 1 to about 14, or until ovulation):** 1 tbsp freshly ground flax seed and 1 tbsp freshly ground pumpkin seeds daily, or 1 tbsp flax oil.
+- **Luteal phase (about Day 15 to 28, or until my period):** 1 tbsp each of freshly ground raw sunflower and sesame seeds daily, or 3000 mg evening primrose oil.
+- Track every cycle in detail: cycle length, pain, bloating and mood swings.
+
+### Supplements
+- **Magnesium:** 600 mg a day (3 capsules): 1 at dinner and 2 before bed, for sleep.
+- **B complex:** Designs for Health B Supreme (100 mg B6), 2 capsules with food.
+- **Zinzino Balanced Oil:** 1 tsp or 2 capsules.
+
+### Cold sore protocol
+Take it when a cold sore is coming on. To prevent them, take it daily for 6 months, then it's OK to stop.
+- **Lysine:** 3000 mg a day.
+- **Quercetin:** 3000 mg a day.
+- **Vitamin C:** 3000 mg twice a day (6000 mg a day). It can lower blood pressure and cause loose stool or diarrhea.
+  - **28 Dec 2026:** I realized I'd only been taking 3000 mg a day. Check with Val before doubling it, because of the dizziness.
+- **Clay mask** 2–3 times a week, and wash my face daily with clay soap.
+- **Eat foods high in lysine:**
+  - animal: beef, lamb, pork, chicken, turkey, fish (especially cod, sardines and tuna), eggs
+  - plant: lentils, black beans, kidney beans, chickpeas, tofu, tempeh, pumpkin seeds, quinoa, spirulina
+- **During a cold sore, avoid foods high in arginine:**
+  - nuts and seeds: watermelon seeds, pine nuts, peanuts, almonds, walnuts, cashews
+  - animal: pork, beef, shrimp, crab, lobster
+  - plant: chickpeas, lentils, oats, dark chocolate or cocoa, coconut, beer
+
+### Val's to-dos for me (from 23 Dec 2026)
+- [ ] Keep a food log and a dizziness log this week. Note whether getting out of bed slowly in stages, or eating straight away, changes the dizziness.
+- [ ] Send Val the name of the cold sore medication I was prescribed before.
+- [ ] Email Val to book a follow-up next week.
+
 ## Calorie and macro targets
 
 ## Baseline
